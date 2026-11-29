@@ -44,8 +44,13 @@ class FliProvider:
     cache_version = "1"
     cache_options: ClassVar[dict] = {"transport": "public_page", "stops": "any", "cabin": "economy"}
 
-    def __init__(self, transport=None, *, concurrency=3, zone_resolver=None):
+    # P7.9: Chrome 120+ impersonation sends a TLS ClientHello that stalled ~10 s and often failed
+    # (curl 35) on the owner's network; Safari's (the iPad's stack) fetched the same page in ~1 s.
+    DEFAULT_IMPERSONATE = "safari184"
+
+    def __init__(self, transport=None, *, concurrency=3, zone_resolver=None, impersonate=DEFAULT_IMPERSONATE):
         self.transport = transport
+        self.impersonate = impersonate
         self.blocking = BoundedCall(concurrency)
         self.zone_resolver = zone_resolver or airport_zone
         self._lock = threading.Lock()
@@ -68,7 +73,7 @@ class FliProvider:
     def _get(self, session, url):
         for _ in range(3):
             self._check_feedback()
-            response = session.get(url, timeout=25, impersonate="chrome", allow_redirects=False)
+            response = session.get(url, timeout=25, impersonate=self.impersonate, allow_redirects=False)
             status = response.status_code
             logger.info("fli_http_response status=%d", status)
             if status == 429:
@@ -239,12 +244,20 @@ class FliProvider:
         now = datetime.now(UTC)
         itineraries, offers, transfers = [], [], []
         unpriced = page["unpriced"]
-        for record in page["offers"]:
+        records = page["offers"]
+        # A page with no offer in the display currency is a currency failure; a page that mixes
+        # currencies keeps its comparable offers and counts the others (P7.7 live: one foreign
+        # offer used to fail the whole route).
+        present = [r for r in records if r is not None]
+        if present and all(r["currency"] != query.display_currency for r in present):
+            raise ProviderFailure("invalid_currency")
+        for record in records:
             if record is None:
                 raise ProviderFailure("schema_changed")
             legs = self._validated_legs(record)
             if record["currency"] != query.display_currency:
-                raise ProviderFailure("invalid_currency")
+                unpriced += 1
+                continue
             original = money(record["price"], record["currency"])
             if original.amount <= 0:
                 raise ProviderFailure("invalid_price")

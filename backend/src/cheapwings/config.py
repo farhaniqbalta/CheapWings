@@ -25,6 +25,8 @@ class Settings:
     swoop_interval_seconds: float = 0.1
     octotrip_interval_seconds: float = 5
     fli_interval_seconds: float = 0.25  # owner-approved after the P5.5 live test
+    # curl_cffi browser profile for the web Fli fetch (P7.9: Safari; Chrome 120+ TLS failed on the owner's network).
+    fli_impersonate: str = "safari184"
     # Priority tiers, 0 = highest. OctoTrip is slowest, so it yields to the others.
     skiplagged_priority: int = 0
     swoop_priority: int = 0
@@ -150,4 +152,5 @@ class Settings:
             call_timeout_seconds=int(os.getenv("PROVIDER_TIMEOUT_SECONDS", "30")),
             lease_seconds=int(os.getenv("WORK_LEASE_SECONDS", "40")),
             max_attempts=int(os.getenv("MAX_WORK_ATTEMPTS", "3")),
+            fli_impersonate=os.getenv("FLI_IMPERSONATE", cls.fli_impersonate),
         )

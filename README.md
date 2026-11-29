@@ -210,6 +210,8 @@ page. Its current 0.10.0 source is pinned to commit
 with curl-cffi 0.17.0 and explicit HTTP/2. Installing the live extra requires
 Git to fetch that commit. `FLI_INTERVAL_SECONDS` defaults to 0.25 (P5.5 live test); keep it equal in both API/worker
 environments.
+`FLI_IMPERSONATE` (default `safari184`) picks the curl-cffi browser TLS profile; Chrome 120+
+profiles stalled and failed with curl error 35 on the owner's network ([P7.9](docs/log/p7.9.md)).
 
 Fli offers appear under **Lowest advertised** as indicative shopping quotes;
 links open a Google Flights search, not a confirmed seller fare. Basic-economy

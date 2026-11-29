@@ -44,8 +44,13 @@ class FliProvider:
     cache_version = "1"
     cache_options: ClassVar[dict] = {"transport": "public_page", "stops": "any", "cabin": "economy"}
 
-    def __init__(self, transport=None, *, concurrency=3, zone_resolver=None):
+    # P7.9: Chrome 120+ impersonation sends a TLS ClientHello that stalled ~10 s and often failed
+    # (curl 35) on the owner's network; Safari's (the iPad's stack) fetched the same page in ~1 s.
+    DEFAULT_IMPERSONATE = "safari184"
+
+    def __init__(self, transport=None, *, concurrency=3, zone_resolver=None, impersonate=DEFAULT_IMPERSONATE):
         self.transport = transport
+        self.impersonate = impersonate
         self.blocking = BoundedCall(concurrency)
         self.zone_resolver = zone_resolver or airport_zone
         self._lock = threading.Lock()
@@ -68,7 +73,7 @@ class FliProvider:
     def _get(self, session, url):
         for _ in range(3):
             self._check_feedback()
-            response = session.get(url, timeout=25, impersonate="chrome", allow_redirects=False)
+            response = session.get(url, timeout=25, impersonate=self.impersonate, allow_redirects=False)
             status = response.status_code
             logger.info("fli_http_response status=%d", status)
             if status == 429:

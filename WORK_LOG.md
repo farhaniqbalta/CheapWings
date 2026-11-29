@@ -56,7 +56,7 @@ Source of truth for **current** phase status, approvals, and the exact next task
 - P6 follow-up: assess the 4 MB Fli web body cap. See the [P6 evidence](docs/log/p6.md) for coverage limits and remaining items.
 
 ## Next task
-P7.7 merged (#32). P7.8 fixes from the P7.7 live run in review ([P7.8](docs/log/p7.8.md)); then the p7-implementation → main PR. Open: Fli curl_code=35 live diagnosis (needs approval).
+P7.9 Fli TLS fix in review ([P7.9](docs/log/p7.9.md): Chrome 120+ TLS profile stalled on the owner's network; default now Safari, `FLI_IMPERSONATE` overrides). Then merge #34 (p7-implementation → main).
 
 ## Deviation log (approved design changes)
 | Date | Change | Reason | Owner decision? |

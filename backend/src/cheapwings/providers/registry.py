@@ -59,7 +59,10 @@ def default_registry(settings=None):
         # lazily and can never exceed the global budget.
         (SwoopProvider(concurrency=3), ("swoop", "airportsdata")),
         (OctotripProvider(), ("airportsdata",)),
-        (FliProvider(concurrency=settings.worker_max_in_flight), ("fli", "airportsdata")),
+        (
+            FliProvider(concurrency=settings.worker_max_in_flight, impersonate=settings.fli_impersonate),
+            ("fli", "airportsdata"),
+        ),
     ):
         selected = provider.provider_id in settings.enabled_providers
         missing = [name for name in dependencies if find_spec(name) is None]
